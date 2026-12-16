@@ -5,11 +5,27 @@ export const initialPrescriptions = [
     patientName: "Eleanor Vance",
     doctorId: "DOC-2001",
     doctorName: "Dr. Sarah Jenkins",
+    doctorSpecialty: "Interventional Cardiology",
     date: "2026-08-10",
-    medicine: "Lisinopril 10mg & Atorvastatin 20mg",
-    dosage: "1 tablet daily after breakfast",
-    duration: "30 Days",
-    instructions: "Monitor blood pressure morning & evening. Avoid high-sodium food.",
+    diagnosis: "Stage 1 Essential Hypertension",
+    medications: [
+      {
+        name: "Lisinopril",
+        dosage: "10mg",
+        frequency: "Once daily (Morning)",
+        duration: "30 Days",
+        instructions: "Take with full glass of water. Monitor resting BP."
+      },
+      {
+        name: "Atorvastatin",
+        dosage: "20mg",
+        frequency: "Once daily (Night)",
+        duration: "30 Days",
+        instructions: "Take after dinner. Avoid grapefruit juice."
+      }
+    ],
+    notes: "Strict low sodium diet. 30 minutes light aerobic exercise daily.",
+    followUpDate: "2026-09-10",
     status: "Active"
   },
   {
@@ -18,11 +34,27 @@ export const initialPrescriptions = [
     patientName: "Marcus Thorne",
     doctorId: "DOC-2002",
     doctorName: "Dr. Robert Chen",
+    doctorSpecialty: "Clinical Neurophysiology",
     date: "2026-08-12",
-    medicine: "Sumatriptan 50mg",
-    dosage: "1 tablet at onset of migraine aura",
-    duration: "15 Days",
-    instructions: "Do not exceed 2 tablets in 24 hours. Keep well hydrated.",
+    diagnosis: "Migraine with Visual Aura",
+    medications: [
+      {
+        name: "Sumatriptan",
+        dosage: "50mg",
+        frequency: "At onset of aura",
+        duration: "15 Days",
+        instructions: "May repeat after 2 hours if required. Max 2 tablets in 24 hours."
+      },
+      {
+        name: "Magnesium Glycinate",
+        dosage: "400mg",
+        frequency: "Nightly before sleep",
+        duration: "60 Days",
+        instructions: "Take with water to prevent migraine recurrence."
+      }
+    ],
+    notes: "Maintain headache diary. Practice stress reduction and regular sleep schedule.",
+    followUpDate: "2026-09-15",
     status: "Active"
   },
   {
@@ -31,11 +63,27 @@ export const initialPrescriptions = [
     patientName: "Sophia Martinez",
     doctorId: "DOC-2003",
     doctorName: "Dr. Emily Taylor",
+    doctorSpecialty: "Orthopedic Surgery",
     date: "2026-08-15",
-    medicine: "Ibuprofen 400mg & Glucosamine Supplement",
-    dosage: "1 tablet twice daily after meals",
-    duration: "14 Days",
-    instructions: "Rest knee elevated. Physical therapy exercises as advised.",
+    diagnosis: "Right Knee Grade-I ACL Strain",
+    medications: [
+      {
+        name: "Ibuprofen",
+        dosage: "400mg",
+        frequency: "Twice daily after meals",
+        duration: "7 Days",
+        instructions: "Take after breakfast and dinner. Do not take on empty stomach."
+      },
+      {
+        name: "Glucosamine Sulfate",
+        dosage: "500mg",
+        frequency: "Once daily",
+        duration: "30 Days",
+        instructions: "Cartilage metabolic support."
+      }
+    ],
+    notes: "Wear hinged brace during ambulation. Ice for 15 minutes twice daily.",
+    followUpDate: "2026-08-29",
     status: "Active"
   },
   {
@@ -44,89 +92,27 @@ export const initialPrescriptions = [
     patientName: "Jameson Blake",
     doctorId: "DOC-2006",
     doctorName: "Dr. Michael Ross",
+    doctorSpecialty: "Internal Medicine",
     date: "2026-08-11",
-    medicine: "Amoxicillin 500mg",
-    dosage: "1 capsule every 8 hours",
-    duration: "7 Days",
-    instructions: "Complete full antibiotic course even if feeling fully recovered.",
+    diagnosis: "Acute Bronchitis Resolution",
+    medications: [
+      {
+        name: "Amoxicillin / Clavulanate",
+        dosage: "625mg",
+        frequency: "Three times daily",
+        duration: "7 Days",
+        instructions: "Complete entire course even after symptoms clear."
+      },
+      {
+        name: "Guaifenesin Expectorant Syrup",
+        dosage: "10ml",
+        frequency: "Every 6 hours as needed",
+        duration: "5 Days",
+        instructions: "Drink plenty of warm liquids."
+      }
+    ],
+    notes: "Avoid cold liquids and dust exposure. Steam inhalation recommended.",
+    followUpDate: "2026-08-25",
     status: "Completed"
-  },
-  {
-    id: "RX-6005",
-    patientId: "PAT-1005",
-    patientName: "Aria Montgomery",
-    doctorId: "DOC-2004",
-    doctorName: "Dr. David Kim",
-    date: "2026-08-14",
-    medicine: "Pediatric Acetaminophen Syrup (120mg/5ml)",
-    dosage: "5ml every 6 hours as needed for fever",
-    duration: "5 Days",
-    instructions: "Shake bottle well before use. Use measuring spoon.",
-    status: "Active"
-  },
-  {
-    id: "RX-6006",
-    patientId: "PAT-1006",
-    patientName: "Lucas Sterling",
-    doctorId: "DOC-2005",
-    doctorName: "Dr. Amanda White",
-    date: "2026-08-16",
-    medicine: "Hydrocortisone 1% Cream & Cetirizine 10mg",
-    dosage: "Apply cream thinly twice daily; 1 tab bedtime",
-    duration: "10 Days",
-    instructions: "Avoid direct sunlight on treated skin areas.",
-    status: "Active"
-  },
-  {
-    id: "RX-6007",
-    patientId: "PAT-1007",
-    patientName: "Olivia Harrison",
-    doctorId: "DOC-2007",
-    doctorName: "Dr. James Wilson",
-    date: "2026-08-18",
-    medicine: "Ondansetron 4mg & IV Normal Saline",
-    dosage: "1 tab 30 mins before food",
-    duration: "5 Days",
-    instructions: "Emergency post-discharge recovery care.",
-    status: "Active"
-  },
-  {
-    id: "RX-6008",
-    patientId: "PAT-1009",
-    patientName: "Chloe Zhao",
-    doctorId: "DOC-2001",
-    doctorName: "Dr. Sarah Jenkins",
-    date: "2026-08-13",
-    medicine: "Metoprolol Succinate 25mg",
-    dosage: "1 tablet once daily morning",
-    duration: "60 Days",
-    instructions: "Do not stop abruptly. Report any dizziness.",
-    status: "Active"
-  },
-  {
-    id: "RX-6009",
-    patientId: "PAT-1010",
-    patientName: "Benjamin Foster",
-    doctorId: "DOC-2002",
-    doctorName: "Dr. Robert Chen",
-    date: "2026-08-08",
-    medicine: "Gabapentin 300mg",
-    dosage: "1 capsule thrice daily",
-    duration: "30 Days",
-    instructions: "Take with full glass of water. May cause mild drowsiness.",
-    status: "Active"
-  },
-  {
-    id: "RX-6010",
-    patientId: "PAT-1014",
-    patientName: "Noah Bennett",
-    doctorId: "DOC-2004",
-    doctorName: "Dr. David Kim",
-    date: "2026-08-14",
-    medicine: "Albuterol HFA Inhaler 90mcg",
-    dosage: "2 puffs every 4-6 hours as needed for wheezing",
-    duration: "30 Days",
-    instructions: "Rinse mouth with water after inhalation.",
-    status: "Active"
   }
 ];

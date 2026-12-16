@@ -4,7 +4,7 @@ import { getItem, setItem, STORAGE_KEYS } from "../services/storage";
 const ThemeContext = createContext(null);
 
 export const ThemeProvider = ({ children }) => {
-  const [theme, setTheme] = useState(() => getItem(STORAGE_KEYS.THEME, "light"));
+  const [theme, setTheme] = useState(() => getItem(STORAGE_KEYS.THEME, "dark"));
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
