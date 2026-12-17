@@ -1,4 +1,6 @@
 import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 import { useTheme } from "../context/ThemeContext";
 import {
   IconSun,
@@ -22,10 +24,26 @@ import {
   IconMenu,
   IconX
 } from "../components/common/Icons";
+import { AIAssistantWidget } from "../components/ai/AIAssistantWidget";
 
 export const LandingPage = ({ onOpenAuth, onOpenLegal }) => {
+  const navigate = useNavigate();
+  const { user, isAuthenticated } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const handleAuthNavigation = (tab = "login") => {
+    if (onOpenAuth) {
+      onOpenAuth(tab);
+    } else {
+      if (tab === "signup") {
+        navigate("/register");
+      } else {
+        navigate("/login");
+      }
+    }
+  };
+
 
   const specialties = [
     { name: "Cardiology", doctors: 14, icon: <IconHeartPulse className="w-5 h-5 text-rose-500" />, desc: "Heart conditions, arrhythmia & surgery" },
@@ -72,9 +90,15 @@ export const LandingPage = ({ onOpenAuth, onOpenLegal }) => {
             </button>
 
             {/* Login / Register CTA */}
-            <button onClick={() => onOpenAuth("login")} className="btn btn-primary btn-md">
-              <IconUserCheck className="w-4 h-4" /> Portal Sign In
-            </button>
+            {isAuthenticated ? (
+              <button onClick={() => navigate("/dashboard")} className="btn btn-primary btn-md">
+                <IconUserCheck className="w-4 h-4" /> Open Dashboard ({user?.role})
+              </button>
+            ) : (
+              <button onClick={() => handleAuthNavigation("login")} className="btn btn-primary btn-md">
+                <IconUserCheck className="w-4 h-4" /> Portal Sign In
+              </button>
+            )}
           </div>
         </div>
       </header>
@@ -100,11 +124,17 @@ export const LandingPage = ({ onOpenAuth, onOpenLegal }) => {
               </p>
 
               <div style={{ display: "flex", gap: "0.85rem", flexWrap: "wrap", marginBottom: "2.5rem" }}>
-                <button onClick={() => onOpenAuth("login")} className="btn btn-primary btn-lg">
-                  Access Portal <IconChevronRight className="w-5 h-5" />
+                <button
+                  onClick={() => (isAuthenticated ? navigate("/dashboard") : handleAuthNavigation("login"))}
+                  className="btn btn-primary btn-lg"
+                >
+                  {isAuthenticated ? "Open Dashboard" : "Access Portal"} <IconChevronRight className="w-5 h-5" />
                 </button>
 
-                <button onClick={() => onOpenAuth("signup")} className="btn btn-secondary btn-lg">
+                <button
+                  onClick={() => handleAuthNavigation("signup")}
+                  className="btn btn-secondary btn-lg"
+                >
                   Book Patient Appointment
                 </button>
               </div>
@@ -180,7 +210,7 @@ export const LandingPage = ({ onOpenAuth, onOpenLegal }) => {
                   </div>
                 </div>
                 <button
-                  onClick={() => onOpenAuth("login")}
+                  onClick={() => handleAuthNavigation("login")}
                   className="btn btn-secondary btn-sm"
                   style={{ background: "#ffffff", color: "#0284c7", border: "none" }}
                 >
@@ -371,7 +401,7 @@ export const LandingPage = ({ onOpenAuth, onOpenLegal }) => {
                 <li><a href="#features">Key Features</a></li>
                 <li><a href="#specialties">Medical Specialties</a></li>
                 <li><a href="#live-status">Live Hospital Status</a></li>
-                <li><button onClick={() => onOpenAuth("login")} style={{ color: "var(--brand-primary)", fontWeight: "600" }}>Portal Login</button></li>
+                <li><button onClick={() => handleAuthNavigation("login")} style={{ color: "var(--brand-primary)", fontWeight: "600" }}>Portal Login</button></li>
               </ul>
             </div>
 
@@ -419,6 +449,9 @@ export const LandingPage = ({ onOpenAuth, onOpenLegal }) => {
           </div>
         </div>
       </footer>
+
+      {/* Floating AI Health Assistant on Landing Page */}
+      <AIAssistantWidget isEmbedded={false} />
     </div>
   );
 };

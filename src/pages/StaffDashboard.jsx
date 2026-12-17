@@ -1,5 +1,7 @@
 import React, { useState } from "react";
 import { useHospital } from "../context/HospitalContext";
+import { PrintableInvoiceModal } from "../components/common/PrintableInvoiceModal";
+import { ConfirmationModal } from "../components/common/ConfirmationModal";
 import {
   IconBed,
   IconDollarSign,
@@ -7,31 +9,66 @@ import {
   IconPlus,
   IconX,
   IconCheck,
-  IconActivity,
-  IconShield
+  IconPrinter,
+  IconSearch,
+  IconUsers
 } from "../components/common/Icons";
 
 export const StaffDashboard = () => {
-  const { beds, updateBedStatus, patients, billing, addBilling, updateBillingStatus } = useHospital();
+  const {
+    beds,
+    updateBedStatus,
+    assignBed,
+    dischargeBed,
+    patients,
+    billing,
+    addBilling,
+    updateBillingStatus
+  } = useHospital();
+
   const [activeTab, setActiveTab] = useState("beds");
   const [showBillModal, setShowBillModal] = useState(false);
+  const [selectedPrintInvoice, setSelectedPrintInvoice] = useState(null);
+
+  // Bed Assignment Modal State
+  const [assignBedModalOpen, setAssignBedModalOpen] = useState(false);
+  const [targetBedId, setTargetBedId] = useState("");
+  const [assignPatientId, setAssignPatientId] = useState(patients[0]?.id || "");
+
+  // Discharge Confirmation State
+  const [dischargeBedTarget, setDischargeBedTarget] = useState(null);
 
   // Bill Form State
   const [selectedPatientId, setSelectedPatientId] = useState(patients[0]?.id || "");
   const [consultFee, setConsultFee] = useState("150");
-  const [medCost, setMedCost] = useState("45");
+  const [medCost, setMedCost] = useState("65");
   const [roomCost, setRoomCost] = useState("200");
-  const [labCost, setLabCost] = useState("80");
+  const [labCost, setLabCost] = useState("90");
   const [paymentStatus, setPaymentStatus] = useState("Unpaid");
 
   const occupiedBeds = beds.filter((b) => b.status === "Occupied");
   const availableBeds = beds.filter((b) => b.status === "Available");
+  const cleaningBeds = beds.filter((b) => b.status === "Cleaning");
+
+  const handleOpenAssignModal = (bedId) => {
+    setTargetBedId(bedId);
+    setAssignBedModalOpen(true);
+  };
+
+  const handleConfirmAssignment = (e) => {
+    e.preventDefault();
+    const p = patients.find((pat) => pat.id === assignPatientId) || patients[0];
+    if (p && targetBedId) {
+      assignBed(targetBedId, p.id, p.name);
+    }
+    setAssignBedModalOpen(false);
+  };
 
   const handleBillingSubmit = (e) => {
     e.preventDefault();
     const patientObj = patients.find((p) => p.id === selectedPatientId) || patients[0];
 
-    addBilling({
+    const newBill = addBilling({
       patientId: patientObj?.id || "PAT-1001",
       patientName: patientObj?.name || "Marcus Vance",
       consultationFee: Number(consultFee),
@@ -42,6 +79,7 @@ export const StaffDashboard = () => {
     });
 
     setShowBillModal(false);
+    setSelectedPrintInvoice(newBill);
   };
 
   return (
@@ -52,7 +90,7 @@ export const StaffDashboard = () => {
           <div>
             <span className="stat-title">Total Hospital Beds</span>
             <div className="stat-value" style={{ color: "var(--brand-primary)" }}>{beds.length} Units</div>
-            <span style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>Across all wards</span>
+            <span style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>Across all clinical wards</span>
           </div>
           <div className="stat-icon" style={{ background: "var(--brand-primary-light)", color: "var(--brand-primary)" }}>
             <IconBed className="w-6 h-6" />
@@ -63,7 +101,7 @@ export const StaffDashboard = () => {
           <div>
             <span className="stat-title">Available & Ready</span>
             <div className="stat-value" style={{ color: "var(--success-color)" }}>{availableBeds.length} Beds</div>
-            <span style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>Clean & unoccupied</span>
+            <span style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>Ready for admission ({cleaningBeds.length} in cleaning)</span>
           </div>
           <div className="stat-icon" style={{ background: "var(--success-light)", color: "var(--success-color)" }}>
             <IconCheck className="w-6 h-6" />
@@ -73,8 +111,8 @@ export const StaffDashboard = () => {
         <div className="stat-card">
           <div>
             <span className="stat-title">Current Inpatients</span>
-            <div className="stat-value" style={{ color: "var(--warning-color)" }}>{occupiedBeds.length} Patients</div>
-            <span style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>Admitted under care</span>
+            <div className="stat-value" style={{ color: "var(--warning-color)" }}>{occupiedBeds.length} Admitted</div>
+            <span style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>Bed Occupancy: {Math.round((occupiedBeds.length / beds.length) * 100)}%</span>
           </div>
           <div className="stat-icon" style={{ background: "var(--warning-light)", color: "var(--warning-color)" }}>
             <IconUserCheck className="w-6 h-6" />
@@ -89,7 +127,7 @@ export const StaffDashboard = () => {
             onClick={() => setActiveTab("beds")}
             className={`btn ${activeTab === "beds" ? "btn-primary" : "btn-secondary"} btn-sm`}
           >
-            <IconBed className="w-4 h-4" /> Ward & Bed Management ({beds.length})
+            <IconBed className="w-4 h-4" /> Ward & Bed Inventory ({beds.length})
           </button>
 
           <button
@@ -97,6 +135,13 @@ export const StaffDashboard = () => {
             className={`btn ${activeTab === "billing" ? "btn-primary" : "btn-secondary"} btn-sm`}
           >
             <IconDollarSign className="w-4 h-4" /> Patient Invoices ({billing.length})
+          </button>
+
+          <button
+            onClick={() => setActiveTab("patients")}
+            className={`btn ${activeTab === "patients" ? "btn-primary" : "btn-secondary"} btn-sm`}
+          >
+            <IconUsers className="w-4 h-4" /> Inpatient Roster ({occupiedBeds.length})
           </button>
         </div>
 
@@ -107,18 +152,19 @@ export const StaffDashboard = () => {
         )}
       </div>
 
-      {/* BEDS TAB */}
+      {/* TAB 1: BEDS MANAGEMENT */}
       {activeTab === "beds" && (
         <div className="grid-4" style={{ gap: "1.25rem" }}>
           {beds.map((bed) => {
             const isOccupied = bed.status === "Occupied";
             const isCleaning = bed.status === "Cleaning";
+            const isAvailable = bed.status === "Available";
 
             return (
-              <div key={bed.id} className="card" style={{ padding: "1.25rem", display: "flex", flexDirection: "column", justifyContent: "space-between", gap: "1rem" }}>
+              <div key={bed.id} className="card" style={{ padding: "1.25rem", display: "flex", flexDirection: "column", justifyContent: "space-between", gap: "0.85rem" }}>
                 <div>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.5rem" }}>
-                    <span style={{ fontFamily: "monospace", fontSize: "0.8rem", fontWeight: "700", color: "var(--brand-primary)" }}>{bed.id}</span>
+                    <span style={{ fontFamily: "monospace", fontSize: "0.85rem", fontWeight: "700", color: "var(--brand-primary)" }}>{bed.id}</span>
                     <span
                       className={`badge ${
                         isOccupied ? "badge-warning" : isCleaning ? "badge-danger" : "badge-success"
@@ -129,36 +175,64 @@ export const StaffDashboard = () => {
                   </div>
 
                   <h4 style={{ fontSize: "1.05rem", fontWeight: "700" }}>{bed.ward}</h4>
-                  <p style={{ fontSize: "0.78rem", color: "var(--text-muted)", marginBottom: "0.75rem" }}>Room Number: {bed.room}</p>
+                  <p style={{ fontSize: "0.78rem", color: "var(--text-muted)", marginBottom: "0.75rem" }}>Room Unit: {bed.room}</p>
 
                   <div style={{ padding: "0.65rem 0.85rem", background: "var(--bg-surface-subtle)", borderRadius: "var(--radius-md)", fontSize: "0.8rem" }}>
-                    <div style={{ fontSize: "0.7rem", color: "var(--text-muted)", textTransform: "uppercase", fontWeight: "600" }}>Assigned Patient</div>
-                    <div style={{ fontWeight: "700", color: "var(--text-main)", marginTop: "0.15rem" }}>{bed.patientName || "— Vacant —"}</div>
+                    <div style={{ fontSize: "0.7rem", color: "var(--text-muted)", textTransform: "uppercase", fontWeight: "600" }}>Occupant</div>
+                    <div style={{ fontWeight: "700", color: "var(--text-main)", marginTop: "0.15rem" }}>
+                      {bed.patientName || "— Vacant Bed —"}
+                    </div>
+                    {bed.patientId && (
+                      <div style={{ fontSize: "0.72rem", color: "var(--text-muted)", fontFamily: "monospace" }}>
+                        ID: {bed.patientId}
+                      </div>
+                    )}
                   </div>
                 </div>
 
-                {/* Status Toggle Actions */}
+                {/* Bed Status Actions */}
                 <div style={{ paddingTop: "0.75rem", borderTop: "1px solid var(--border-main)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                  <span style={{ fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: "600" }}>Action:</span>
-                  <div>
-                    {isOccupied ? (
-                      <button
-                        onClick={() => updateBedStatus(bed.id, "Cleaning", null, null)}
-                        className="btn btn-secondary btn-sm"
-                        style={{ fontSize: "0.75rem", padding: "0.25rem 0.6rem" }}
-                      >
-                        Discharge & Clean
-                      </button>
-                    ) : (
-                      <button
-                        onClick={() => updateBedStatus(bed.id, "Occupied", "Patient Admission", "PAT-1001")}
-                        className="btn btn-primary btn-sm"
-                        style={{ fontSize: "0.75rem", padding: "0.25rem 0.6rem" }}
-                      >
-                        Assign Inpatient
-                      </button>
-                    )}
-                  </div>
+                  {isOccupied && (
+                    <button
+                      onClick={() => setDischargeBedTarget(bed)}
+                      className="btn btn-secondary btn-sm"
+                      style={{ fontSize: "0.75rem", padding: "0.25rem 0.6rem" }}
+                    >
+                      Discharge
+                    </button>
+                  )}
+
+                  {isAvailable && (
+                    <button
+                      onClick={() => handleOpenAssignModal(bed.id)}
+                      className="btn btn-primary btn-sm"
+                      style={{ fontSize: "0.75rem", padding: "0.25rem 0.6rem" }}
+                    >
+                      Assign Patient
+                    </button>
+                  )}
+
+                  {isCleaning && (
+                    <button
+                      onClick={() => updateBedStatus(bed.id, "Available")}
+                      className="btn btn-success btn-sm"
+                      style={{ fontSize: "0.75rem", padding: "0.25rem 0.6rem" }}
+                    >
+                      Ready for Use
+                    </button>
+                  )}
+
+                  {/* Manual Status Toggle */}
+                  <select
+                    value={bed.status}
+                    onChange={(e) => updateBedStatus(bed.id, e.target.value)}
+                    style={{ fontSize: "0.72rem", padding: "0.2rem 0.4rem", borderRadius: "4px", border: "1px solid var(--border-main)", background: "var(--bg-surface)", color: "var(--text-main)" }}
+                  >
+                    <option value="Available">Available</option>
+                    <option value="Occupied">Occupied</option>
+                    <option value="Cleaning">Cleaning</option>
+                    <option value="Maintenance">Maintenance</option>
+                  </select>
                 </div>
               </div>
             );
@@ -166,12 +240,17 @@ export const StaffDashboard = () => {
         </div>
       )}
 
-      {/* BILLING TAB */}
+      {/* TAB 2: BILLING INVOICES */}
       {activeTab === "billing" && (
         <div className="card" style={{ padding: 0, overflow: "hidden" }}>
-          <div style={{ padding: "1rem 1.25rem", borderBottom: "1px solid var(--border-main)", display: "flex", alignItems: "center", gap: "0.5rem" }}>
-            <IconDollarSign className="w-5 h-5 text-sky-500" />
-            <h3 style={{ fontSize: "1.05rem", fontWeight: "700" }}>Hospital Invoicing & Patient Billing</h3>
+          <div style={{ padding: "1rem 1.25rem", borderBottom: "1px solid var(--border-main)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+              <IconDollarSign className="w-5 h-5 text-sky-500" />
+              <h3 style={{ fontSize: "1.05rem", fontWeight: "700" }}>Hospital Invoicing & Patient Billing</h3>
+            </div>
+            <button onClick={() => setShowBillModal(true)} className="btn btn-primary btn-sm">
+              <IconPlus className="w-4 h-4" /> Create Invoice
+            </button>
           </div>
 
           <div className="table-wrapper">
@@ -180,18 +259,25 @@ export const StaffDashboard = () => {
                 <tr>
                   <th>Invoice ID</th>
                   <th>Patient Name</th>
-                  <th>Total Amount</th>
+                  <th>Itemized Breakdown</th>
+                  <th>Total Due</th>
                   <th>Due Date</th>
                   <th>Status</th>
-                  <th>Payment Action</th>
+                  <th>Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {billing.map((bill) => (
                   <tr key={bill.id}>
-                    <td style={{ fontFamily: "monospace", fontSize: "0.8rem", color: "var(--text-muted)" }}>{bill.id}</td>
-                    <td style={{ fontWeight: "700" }}>{bill.patientName}</td>
-                    <td style={{ fontWeight: "800", color: "var(--success-color)" }}>${bill.total?.toLocaleString()}</td>
+                    <td style={{ fontFamily: "monospace", fontSize: "0.8rem", color: "var(--brand-primary)", fontWeight: "700" }}>{bill.id}</td>
+                    <td>
+                      <div style={{ fontWeight: "700" }}>{bill.patientName}</div>
+                      <div style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>{bill.patientId}</div>
+                    </td>
+                    <td style={{ fontSize: "0.8rem", color: "var(--text-secondary)" }}>
+                      Consult: ${bill.consultationFee} | Meds: ${bill.medicineCost} | Room: ${bill.roomCharges} | Lab: ${bill.labCharges}
+                    </td>
+                    <td style={{ fontWeight: "800", color: "var(--text-main)" }}>${bill.total?.toLocaleString()}</td>
                     <td style={{ fontSize: "0.825rem", color: "var(--text-muted)" }}>{bill.dueDate}</td>
                     <td>
                       <span className={`badge ${bill.status === "Paid" ? "badge-success" : "badge-warning"}`}>
@@ -199,19 +285,24 @@ export const StaffDashboard = () => {
                       </span>
                     </td>
                     <td>
-                      {bill.status === "Unpaid" ? (
+                      <div style={{ display: "flex", gap: "0.35rem" }}>
+                        {bill.status !== "Paid" && (
+                          <button
+                            onClick={() => updateBillingStatus(bill.id, "Paid")}
+                            className="btn btn-success btn-sm"
+                            style={{ padding: "0.25rem 0.55rem", fontSize: "0.75rem" }}
+                          >
+                            Mark Paid
+                          </button>
+                        )}
                         <button
-                          onClick={() => updateBillingStatus(bill.id, "Paid")}
-                          className="btn btn-primary btn-sm"
-                          style={{ padding: "0.25rem 0.6rem", fontSize: "0.75rem" }}
+                          onClick={() => setSelectedPrintInvoice(bill)}
+                          className="btn btn-secondary btn-sm"
+                          style={{ padding: "0.25rem 0.55rem", fontSize: "0.75rem" }}
                         >
-                          Mark as Paid
+                          <IconPrinter className="w-3.5 h-3.5" /> Receipt
                         </button>
-                      ) : (
-                        <span style={{ fontSize: "0.8rem", color: "var(--success-color)", fontWeight: "700", display: "inline-flex", alignItems: "center", gap: "0.25rem" }}>
-                          <IconCheck className="w-4 h-4" /> Settled
-                        </span>
-                      )}
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -221,27 +312,117 @@ export const StaffDashboard = () => {
         </div>
       )}
 
-      {/* BILLING MODAL */}
-      {showBillModal && (
-        <div className="modal-backdrop" onClick={(e) => { if (e.target === e.currentTarget) setShowBillModal(false); }}>
-          <div className="modal-box">
-            <button
-              onClick={() => setShowBillModal(false)}
-              className="modal-close-btn"
-            >
+      {/* TAB 3: INPATIENTS ROSTER */}
+      {activeTab === "patients" && (
+        <div className="card" style={{ padding: 0, overflow: "hidden" }}>
+          <div style={{ padding: "1rem 1.25rem", borderBottom: "1px solid var(--border-main)" }}>
+            <h3 style={{ fontSize: "1.05rem", fontWeight: "700" }}>Currently Admitted Inpatients</h3>
+          </div>
+          <div className="table-wrapper">
+            <table className="custom-table">
+              <thead>
+                <tr>
+                  <th>Patient ID</th>
+                  <th>Patient Name</th>
+                  <th>Ward & Bed Room</th>
+                  <th>Assigned Physician</th>
+                  <th>Admission Date</th>
+                  <th>Allergies & Conditions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {patients.filter((p) => p.status === "Admitted").map((p) => (
+                  <tr key={p.id}>
+                    <td style={{ fontFamily: "monospace", fontWeight: "700", color: "var(--brand-primary)" }}>{p.id}</td>
+                    <td>
+                      <strong>{p.name}</strong> ({p.gender}, {p.age}y)
+                      <div style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>{p.phone}</div>
+                    </td>
+                    <td style={{ fontWeight: "600" }}>{p.roomNumber || "Ward Bed"}</td>
+                    <td>{p.doctorAssigned || "Attending Specialist"}</td>
+                    <td style={{ fontSize: "0.825rem" }}>{p.admissionDate || "2026-08-10"}</td>
+                    <td style={{ fontSize: "0.8rem", maxWidth: "240px", color: "var(--text-secondary)" }}>
+                      {p.allergies ? `Allergies: ${p.allergies}` : "None"} • {p.existingConditions || "Stable"}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* ASSIGN PATIENT TO BED MODAL */}
+      {assignBedModalOpen && (
+        <div className="modal-backdrop" onClick={(e) => { if (e.target === e.currentTarget) setAssignBedModalOpen(false); }}>
+          <div className="modal-box" style={{ maxWidth: "480px" }}>
+            <button onClick={() => setAssignBedModalOpen(false)} className="modal-close-btn">
               <IconX className="w-5 h-5" />
             </button>
-
-            <h3 style={{ fontSize: "1.25rem", fontWeight: "800", marginBottom: "0.25rem", display: "flex", alignItems: "center", gap: "0.5rem" }}>
-              <IconDollarSign className="w-5 h-5 text-sky-500" /> Create Patient Invoice
+            <h3 style={{ fontSize: "1.25rem", fontWeight: "800", marginBottom: "0.25rem" }}>
+              Assign Inpatient to Bed ({targetBedId})
             </h3>
-            <p style={{ fontSize: "0.8rem", color: "var(--text-muted)", marginBottom: "1.25rem" }}>
-              Generate comprehensive medical invoice with breakdown
+            <p style={{ fontSize: "0.8rem", color: "var(--text-muted)", marginBottom: "1rem" }}>
+              Select registered patient to admit into this clinical bed.
             </p>
 
-            <form onSubmit={handleBillingSubmit} className="space-y-4">
+            <form onSubmit={handleConfirmAssignment} className="space-y-4">
               <div className="form-group">
                 <label className="form-label">Select Patient</label>
+                <select
+                  value={assignPatientId}
+                  onChange={(e) => setAssignPatientId(e.target.value)}
+                  className="form-control"
+                >
+                  {patients.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name} ({p.id}) - {p.gender}, {p.age}y [{p.status}]
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div style={{ display: "flex", justifyContent: "flex-end", gap: "0.75rem" }}>
+                <button type="button" onClick={() => setAssignBedModalOpen(false)} className="btn btn-secondary btn-md">
+                  Cancel
+                </button>
+                <button type="submit" className="btn btn-primary btn-md">
+                  Confirm Admission
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* DISCHARGE PATIENT CONFIRMATION MODAL */}
+      {dischargeBedTarget && (
+        <ConfirmationModal
+          isOpen={true}
+          onClose={() => setDischargeBedTarget(null)}
+          onConfirm={() => dischargeBed(dischargeBedTarget.id)}
+          title={`Discharge Patient from ${dischargeBedTarget.id}?`}
+          message={`Are you sure you want to discharge ${dischargeBedTarget.patientName || 'this patient'} from ${dischargeBedTarget.room}? The bed will be placed into cleaning protocol and the patient's record will be marked as Discharged.`}
+          confirmText="Confirm Discharge"
+          confirmVariant="btn-primary"
+        />
+      )}
+
+      {/* INVOICE MODAL */}
+      {showBillModal && (
+        <div className="modal-backdrop" onClick={(e) => { if (e.target === e.currentTarget) setShowBillModal(false); }}>
+          <div className="modal-box" style={{ maxWidth: "520px" }}>
+            <button onClick={() => setShowBillModal(false)} className="modal-close-btn">
+              <IconX className="w-5 h-5" />
+            </button>
+            <h3 style={{ fontSize: "1.25rem", fontWeight: "800", marginBottom: "0.25rem" }}>Generate Hospital Invoice</h3>
+            <p style={{ fontSize: "0.8rem", color: "var(--text-muted)", marginBottom: "1rem" }}>
+              Calculate itemized charges and generate printable tax receipt.
+            </p>
+
+            <form onSubmit={handleBillingSubmit} className="space-y-3">
+              <div className="form-group">
+                <label className="form-label">Patient</label>
                 <select
                   value={selectedPatientId}
                   onChange={(e) => setSelectedPatientId(e.target.value)}
@@ -267,7 +448,7 @@ export const StaffDashboard = () => {
                   />
                 </div>
                 <div className="form-group" style={{ marginBottom: 0 }}>
-                  <label className="form-label">Medications ($)</label>
+                  <label className="form-label">Medicine Charges ($)</label>
                   <input
                     type="number"
                     required
@@ -280,7 +461,7 @@ export const StaffDashboard = () => {
 
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem" }}>
                 <div className="form-group" style={{ marginBottom: 0 }}>
-                  <label className="form-label">Room / Ward ($)</label>
+                  <label className="form-label">Ward / Bed Cost ($)</label>
                   <input
                     type="number"
                     required
@@ -290,7 +471,7 @@ export const StaffDashboard = () => {
                   />
                 </div>
                 <div className="form-group" style={{ marginBottom: 0 }}>
-                  <label className="form-label">Lab Charges ($)</label>
+                  <label className="form-label">Lab & Diagnostics ($)</label>
                   <input
                     type="number"
                     required
@@ -302,14 +483,14 @@ export const StaffDashboard = () => {
               </div>
 
               <div className="form-group">
-                <label className="form-label">Initial Payment Status</label>
+                <label className="form-label">Payment Status</label>
                 <select
                   value={paymentStatus}
                   onChange={(e) => setPaymentStatus(e.target.value)}
                   className="form-control"
                 >
                   <option value="Unpaid">Unpaid / Pending</option>
-                  <option value="Paid">Paid Immediately</option>
+                  <option value="Paid">Paid in Full</option>
                 </select>
               </div>
 
@@ -318,12 +499,21 @@ export const StaffDashboard = () => {
                   Cancel
                 </button>
                 <button type="submit" className="btn btn-primary btn-md">
-                  Generate Invoice
+                  Generate & Preview Bill
                 </button>
               </div>
             </form>
           </div>
         </div>
+      )}
+
+      {/* PRINTABLE RECEIPT MODAL */}
+      {selectedPrintInvoice && (
+        <PrintableInvoiceModal
+          isOpen={true}
+          onClose={() => setSelectedPrintInvoice(null)}
+          invoice={selectedPrintInvoice}
+        />
       )}
     </div>
   );

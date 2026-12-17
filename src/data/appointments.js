@@ -7,10 +7,11 @@ export const initialAppointments = [
     doctorName: "Dr. Sarah Jenkins",
     department: "Cardiology",
     date: "2026-08-20",
-    time: "09:30 AM",
+    time: "09:00 AM",
     type: "Follow-up",
+    reason: "Hypertension review and 24h Holter assessment",
     status: "Scheduled",
-    notes: "ECG review and hypertension check"
+    notes: "Review BP log and assess tolerance to Lisinopril."
   },
   {
     id: "APT-3002",
@@ -20,10 +21,11 @@ export const initialAppointments = [
     doctorName: "Dr. Robert Chen",
     department: "Neurology",
     date: "2026-08-20",
-    time: "10:30 AM",
+    time: "10:00 AM",
     type: "Consultation",
+    reason: "Chronic migraine evaluation and MRI review",
     status: "Scheduled",
-    notes: "Chronic migraine evaluation"
+    notes: "Patient reports 2 headache episodes this week."
   },
   {
     id: "APT-3003",
@@ -35,8 +37,9 @@ export const initialAppointments = [
     date: "2026-08-20",
     time: "11:15 AM",
     type: "Checkup",
-    status: "Pending",
-    notes: "Post knee surgery rehabilitation check"
+    reason: "Post knee sprain functional range test",
+    status: "Confirmed",
+    notes: "Evaluate joint stability and prescribe physical therapy regimen."
   },
   {
     id: "APT-3004",
@@ -48,8 +51,9 @@ export const initialAppointments = [
     date: "2026-08-19",
     time: "02:00 PM",
     type: "Routine",
+    reason: "Annual metabolic health & HbA1c review",
     status: "Completed",
-    notes: "Annual wellness check"
+    notes: "Patient in stable health. Glucose well maintained."
   },
   {
     id: "APT-3005",
@@ -60,9 +64,10 @@ export const initialAppointments = [
     department: "Pediatrics",
     date: "2026-08-21",
     time: "09:00 AM",
-    type: "Vaccination",
+    type: "Follow-up",
+    reason: "Otitis media re-examination",
     status: "Scheduled",
-    notes: "Booster immunization"
+    notes: "Check tympanic membrane redness and ear drainage."
   },
   {
     id: "APT-3006",
@@ -71,11 +76,12 @@ export const initialAppointments = [
     doctorId: "DOC-2005",
     doctorName: "Dr. Amanda White",
     department: "Dermatology",
-    date: "2026-08-19",
-    time: "03:30 PM",
+    date: "2026-08-22",
+    time: "11:00 AM",
     type: "Consultation",
-    status: "Completed",
-    notes: "Skin allergy patch test"
+    reason: "Contact dermatitis follow-up",
+    status: "Confirmed",
+    notes: "Evaluate response to topical corticosteroid ointment."
   },
   {
     id: "APT-3007",
@@ -85,10 +91,11 @@ export const initialAppointments = [
     doctorName: "Dr. James Wilson",
     department: "Emergency",
     date: "2026-08-18",
-    time: "11:45 PM",
+    time: "04:00 PM",
     type: "Emergency",
+    reason: "Acute dehydration observation",
     status: "Completed",
-    notes: "Acute abdominal pain diagnosis"
+    notes: "IV rehydration completed, discharge advised."
   },
   {
     id: "APT-3008",
@@ -97,11 +104,12 @@ export const initialAppointments = [
     doctorId: "DOC-2008",
     doctorName: "Dr. Lisa Ray",
     department: "Radiology",
-    date: "2026-08-22",
-    time: "10:00 AM",
-    type: "Diagnostic Scan",
-    status: "Scheduled",
-    notes: "Chest CT Scan with contrast"
+    date: "2026-08-17",
+    time: "01:30 PM",
+    type: "Imaging",
+    reason: "Chest CT scan and angiogram review",
+    status: "Completed",
+    notes: "No signs of pulmonary embolism or dissection."
   },
   {
     id: "APT-3009",
@@ -113,8 +121,9 @@ export const initialAppointments = [
     date: "2026-08-17",
     time: "01:15 PM",
     type: "Follow-up",
+    reason: "Stress test evaluation and post-tachycardia review",
     status: "Completed",
-    notes: "Stress test evaluation"
+    notes: "Stress test evaluation completed. Normal sinus rhythm restored."
   },
   {
     id: "APT-3010",
@@ -126,8 +135,9 @@ export const initialAppointments = [
     date: "2026-08-16",
     time: "02:30 PM",
     type: "Consultation",
+    reason: "Cluster headache treatment evaluation",
     status: "Cancelled",
-    notes: "Patient requested reschedule"
+    notes: "Patient requested reschedule due to family emergency."
   },
   {
     id: "APT-3011",
@@ -139,8 +149,9 @@ export const initialAppointments = [
     date: "2026-08-21",
     time: "02:00 PM",
     type: "Consultation",
+    reason: "Shoulder dislocation consultation and mobility test",
     status: "Scheduled",
-    notes: "Shoulder dislocation consultation"
+    notes: "Assess rotator cuff stability and discuss physical rehabilitation."
   },
   {
     id: "APT-3012",
@@ -152,8 +163,9 @@ export const initialAppointments = [
     date: "2026-08-20",
     time: "04:00 PM",
     type: "Follow-up",
+    reason: "Ambulatory blood pressure monitoring review",
     status: "Scheduled",
-    notes: "Blood pressure monitor review"
+    notes: "Review 14-day ambulatory BP diary and titration of ACE inhibitor."
   },
   {
     id: "APT-3013",
@@ -165,8 +177,9 @@ export const initialAppointments = [
     date: "2026-08-19",
     time: "08:15 AM",
     type: "Emergency",
+    reason: "Deep forearm laceration repair follow-up",
     status: "Completed",
-    notes: "Laceration repair and tetanus shot"
+    notes: "Laceration suture line clean, tetanus toxoid administered."
   },
   {
     id: "APT-3014",
@@ -178,8 +191,9 @@ export const initialAppointments = [
     date: "2026-08-15",
     time: "10:30 AM",
     type: "Checkup",
+    reason: "Pediatric asthma maintenance & spirometry",
     status: "Completed",
-    notes: "Asthma management review"
+    notes: "Peak flow normal. Inhaler spacer technique validated."
   },
   {
     id: "APT-3015",
@@ -191,7 +205,8 @@ export const initialAppointments = [
     date: "2026-08-23",
     time: "11:00 AM",
     type: "Consultation",
-    status: "Pending",
-    notes: "Eczema consultation"
+    reason: "Atopic eczema flare-up dermatological assessment",
+    status: "Confirmed",
+    notes: "Eczema consultation and patch test review."
   }
 ];
